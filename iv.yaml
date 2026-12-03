@@ -1,2 +1,5 @@
 lenguaje: go
 entidad: internal/reparacion/reparto.go
+automatizar:
+  fichero: rex.toml
+  orden: rex
