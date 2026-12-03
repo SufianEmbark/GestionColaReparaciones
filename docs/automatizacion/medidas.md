@@ -13,3 +13,4 @@ La primera fila es `go build ./...` sin ninguna herramienta, como referencia de 
 |---|---|---|---|---|
 | ninguna (`go build ./...`) | — | — | 0,0731 s | [referencia](referencia.png) |
 | [taskctl](https://github.com/taskctl/taskctl) | 1.4.2 | 0,74 s | 0,0760 s | [taskctl](taskctl.png) |
+| [lets](https://github.com/lets-cli/lets) | 0.0.64 | 0,83 s | 0,0775 s | [lets](lets.png) |
