@@ -83,6 +83,18 @@ La planificación del proyecto está en los siguientes documentos:
 - [Historias de usuario](docs/planificacion/historias-usuario.md)
 - [Milestones](docs/planificacion/milestones.md)
 
+## Comprobar la sintaxis
+
+Las tareas del proyecto se ejecutan con [rex](https://github.com/croviatrust/rex), elegido según [estas medidas](docs/automatizacion/eleccion.md). Para instalarlo en el espacio del usuario, sin root:
+
+    d=$(mktemp -d)
+    curl -sL https://github.com/croviatrust/rex/releases/download/v0.5.0/rex_0.5.0_linux_amd64.tar.gz | tar -xz -C $d
+    install $(find $d -name rex -type f) ~/.local/bin/
+
+Para comprobar que el código compila:
+
+    rex check
+
 ## Configuración del repositorio: [Ver documentación de configuración](docs/configuracion/configuracion.md)
 
 ## Instrucciones para los revisores
