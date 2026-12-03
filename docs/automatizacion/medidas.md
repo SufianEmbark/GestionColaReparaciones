@@ -1,0 +1,14 @@
+# Medidas de los gestores de tareas
+
+Medidas hechas en WSL (Ubuntu) con Go 1.27.3 instalado en el espacio del usuario, sobre una copia del repositorio en el sistema de ficheros de Linux. Cada herramienta se instala sin root, descargando el binario de su última versión en `~/.local/bin`, que es la forma más rápida de instalarlas.
+
+El script [`medir.sh`](medir.sh) borra antes la caché de Go y mide:
+
+- **Instalación:** lo que tarda en descargarse e instalarse la herramienta.
+- **check:** la media de 10 ejecuciones de la tarea `check`, que solo ejecuta `go build ./...`, después de una primera ejecución que no cuenta.
+
+La primera fila es `go build ./...` sin ninguna herramienta, como referencia de lo que añade cada una.
+
+| Herramienta | Versión | Instalación | check | Captura |
+|---|---|---|---|---|
+| ninguna (`go build ./...`) | — | — | 0,0731 s | [referencia](referencia.png) |
