@@ -12,3 +12,4 @@ La primera fila es `go build ./...` sin ninguna herramienta, como referencia de 
 | Herramienta | Versión | Instalación | check | Captura |
 |---|---|---|---|---|
 | ninguna (`go build ./...`) | — | — | 0,0731 s | [referencia](referencia.png) |
+| [taskctl](https://github.com/taskctl/taskctl) | 1.4.2 | 0,74 s | 0,0760 s | [taskctl](taskctl.png) |
