@@ -15,3 +15,4 @@ La primera fila es `go build ./...` sin ninguna herramienta, como referencia de 
 | [taskctl](https://github.com/taskctl/taskctl) | 1.4.2 | 0,74 s | 0,0760 s | [taskctl](taskctl.png) |
 | [lets](https://github.com/lets-cli/lets) | 0.0.64 | 0,83 s | 0,0775 s | [lets](lets.png) |
 | [1build](https://github.com/gopinath-langote/1build) | 1.10.4 | 0,64 s | 0,0765 s | [1build](1build.png) |
+| [rex](https://github.com/croviatrust/rex) | 0.5.0 | 0,69 s | 0,0760 s | [rex](rex.png) |
