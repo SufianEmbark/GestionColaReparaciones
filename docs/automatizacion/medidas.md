@@ -22,4 +22,10 @@ La primera medida es `gofmt -e -l .` sin ninguna herramienta, como referencia de
 
 ## Mantenimiento
 
-Fecha del último commit y número de commits en el último año de cada herramienta, contados el 13 de diciembre de 2026 a partir de su historial de git.
+Fecha del último commit y número de commits en el último año de cada herramienta, contados el 13 de diciembre de 2026 a partir de su historial de git ([captura](mantenimiento.png)).
+
+- taskctl: último commit el 2026-07-19, 46 commits en el último año.
+- lets: último commit el 2026-08-10, 239 commits en el último año.
+- 1build: último commit el 2026-03-03, 22 commits en el último año.
+- rex: último commit el 2026-11-25, 27 commits en el último año.
+- grog: último commit el 2026-11-19, 126 commits en el último año.
