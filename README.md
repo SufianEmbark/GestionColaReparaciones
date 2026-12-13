@@ -91,7 +91,7 @@ Las tareas del proyecto se ejecutan con [rex](https://github.com/croviatrust/rex
     curl -sL https://github.com/croviatrust/rex/releases/download/v0.5.0/rex_0.5.0_linux_amd64.tar.gz | tar -xz -C $d
     install $(find $d -name rex -type f) ~/.local/bin/
 
-Para comprobar que el código compila:
+Para comprobar la sintaxis del código, sin compilarlo:
 
     rex check
 
