@@ -13,6 +13,8 @@ Los criterios para comparar las herramientas están fijados en el [issue #32](ht
 
 La primera medida es `gofmt -e -l .` sin ninguna herramienta, como referencia de lo que añade cada una.
 
+- Referencia, sin herramienta: check 0,0127 s ([captura](referencia.png)).
+
 ## Mantenimiento
 
 Fecha del último commit y número de commits en el último año de cada herramienta, contados el 13 de diciembre de 2026 a partir de su historial de git.
