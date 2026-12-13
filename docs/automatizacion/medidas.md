@@ -18,6 +18,7 @@ La primera medida es `gofmt -e -l .` sin ninguna herramienta, como referencia de
 - [lets](https://github.com/lets-cli/lets) 0.0.64: instalación 2,99 s, check 0,0235 s ([captura](lets.png)).
 - [1build](https://github.com/gopinath-langote/1build) 1.10.4: instalación 0,83 s, check 0,0188 s ([captura](1build.png)).
 - [rex](https://github.com/croviatrust/rex) 0.5.0: instalación 0,87 s, check 0,0156 s ([captura](rex.png)).
+- [grog](https://github.com/chrismatix/grog) 0.50.0: instalación 2,30 s, check 0,5297 s ([captura](grog.png)).
 
 ## Mantenimiento
 
