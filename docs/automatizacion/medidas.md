@@ -14,6 +14,7 @@ Los criterios para comparar las herramientas están fijados en el [issue #32](ht
 La primera medida es `gofmt -e -l .` sin ninguna herramienta, como referencia de lo que añade cada una.
 
 - Referencia, sin herramienta: check 0,0127 s ([captura](referencia.png)).
+- [taskctl](https://github.com/taskctl/taskctl) 1.4.2: instalación 0,83 s, check 0,0163 s ([captura](taskctl.png)).
 
 ## Mantenimiento
 
