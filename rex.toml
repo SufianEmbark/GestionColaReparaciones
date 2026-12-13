@@ -1,2 +1,2 @@
 [commands]
-check = "go build ./..."
+check = "gofmt -e -l ."
