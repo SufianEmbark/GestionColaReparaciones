@@ -16,6 +16,7 @@ La primera medida es `gofmt -e -l .` sin ninguna herramienta, como referencia de
 - Referencia, sin herramienta: check 0,0127 s ([captura](referencia.png)).
 - [taskctl](https://github.com/taskctl/taskctl) 1.4.2: instalación 0,83 s, check 0,0163 s ([captura](taskctl.png)).
 - [lets](https://github.com/lets-cli/lets) 0.0.64: instalación 2,99 s, check 0,0235 s ([captura](lets.png)).
+- [1build](https://github.com/gopinath-langote/1build) 1.10.4: instalación 0,83 s, check 0,0188 s ([captura](1build.png)).
 
 ## Mantenimiento
 
