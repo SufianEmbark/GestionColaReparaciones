@@ -1,14 +1,13 @@
 # Elección del gestor de tareas
 
-Las medidas están en [medidas.md](medidas.md).
+Las medidas están en [medidas.md](medidas.md) y los criterios, fijados antes de medir, en el [issue #32](https://github.com/SufianEmbark/GestionColaReparaciones/issues/32#issuecomment-7673645193).
 
-En la instalación y en la tarea `check`, cuatro de las cinco herramientas dan resultados muy parecidos: entre 0,64 y 0,83 s para instalarse y entre 0,0760 y 0,0775 s para `check`, apenas por encima de los 0,0731 s de `go build ./...` sin ninguna herramienta. grog es la excepción: tarda casi el doble en instalarse y unas siete veces más en `check`, así que la descarto.
+**Velocidad.** La referencia, `gofmt -e -l .` sin herramienta, tarda 0,0127 s en `check`, así que el límite es 0,0381 s. grog tarda 0,5297 s, más de 40 veces la referencia, y queda descartada. En la instalación ninguna supera el triple de la media de las demás: la más lenta es lets, con 2,99 s frente a un límite de unos 3,6 s.
 
-Como entre las demás la velocidad apenas cambia, y el proyecto no necesita que estas tareas sean especialmente rápidas, el criterio que decide es el mantenimiento: que la herramienta cambie poco, para no tener que adaptar el proyecto a cada versión, pero que siga manteniéndose, para no tener que sustituirla más adelante.
+**Mantenimiento.** De las cuatro que quedan:
 
-- lets (239 commits en el último año) y grog (133) cambian mucho.
-- 1build cambia muy poco (22), pero su último commit es de marzo de 2026, hace nueve meses.
-- taskctl tuvo su último commit en julio de 2026.
-- rex tiene pocos commits en el último año (27) y el último es de noviembre de 2026.
+- 1build tuvo su último commit el 3 de marzo de 2026, hace más de seis meses, y queda descartada.
+- lets tiene 239 commits en el último año, más de 50, y queda descartada.
+- taskctl (46 commits) y rex (27) cumplen las dos condiciones.
 
-Por eso elijo **rex**: es la que menos cambia de las que siguen actualizándose. Su versión es la 0.5.0, así que puede haber cambios que rompan la configuración, pero en este proyecto es una sola línea por tarea y se adaptaría enseguida.
+Por eso elijo **rex**, la que menos commits ha tenido en el último año. Su versión es la 0.5.0, así que puede haber cambios que rompan la configuración, pero en este proyecto es una sola línea por tarea y se adaptaría enseguida.
