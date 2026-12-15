@@ -4,6 +4,8 @@ Los criterios para comparar las herramientas están en el [issue #32](https://gi
 
 ## Velocidad
 
+- [taskctl](https://github.com/taskctl/taskctl) 1.4.2: instalación 1,286 s ± 0,563 s, check 5,7 ms ± 0,6 ms ([captura](taskctl.png)).
+
 ## Mantenimiento
 
 Fecha del último commit y número de commits en el último año de cada herramienta, contados el 13 de diciembre de 2026 a partir de su historial de git ([captura](mantenimiento.png)).
