@@ -6,6 +6,8 @@ Los criterios para comparar las herramientas están en el [issue #32](https://gi
 
 - [taskctl](https://github.com/taskctl/taskctl) 1.4.2: instalación 1,286 s ± 0,563 s, check 5,7 ms ± 0,6 ms ([captura](taskctl.png)).
 
+- [lets](https://github.com/lets-cli/lets) 0.0.64: instalación 2,149 s ± 0,830 s, check 10,8 ms ± 1,1 ms ([captura](lets.png)).
+
 ## Mantenimiento
 
 Fecha del último commit y número de commits en el último año de cada herramienta, contados el 13 de diciembre de 2026 a partir de su historial de git ([captura](mantenimiento.png)).
