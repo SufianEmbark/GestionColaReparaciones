@@ -1,4 +1,10 @@
-# Elección del gestor de tareas
+# Elección del gestor de dependencias y del gestor de tareas
+
+## Gestor de dependencias
+
+Se elige Go Modules, el sistema oficial de gestión de dependencias integrado en Go ([referencia](https://go.dev/ref/mod)). Las alternativas anteriores ya no se mantienen: [dep](https://github.com/golang/dep) está archivado y [Glide](https://github.com/Masterminds/glide) recomienda en su README usar los módulos de Go, así que es la única opción y no hay que instalar nada aparte de Go.
+
+## Gestor de tareas
 
 Las medidas están en [medidas.md](medidas.md).
 
