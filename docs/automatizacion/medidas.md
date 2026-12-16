@@ -5,8 +5,8 @@ Los criterios para comparar las herramientas están en el [issue #32](https://gi
 ## Velocidad
 
 - [taskctl](https://github.com/taskctl/taskctl) 1.4.2: instalación 1,286 s ± 0,563 s, check 5,7 ms ± 0,6 ms ([captura](taskctl.png)).
-
 - [lets](https://github.com/lets-cli/lets) 0.0.64: instalación 2,149 s ± 0,830 s, check 10,8 ms ± 1,1 ms ([captura](lets.png)).
+- [1build](https://github.com/gopinath-langote/1build) 1.10.4: instalación 1,111 s ± 0,572 s, check 6,0 ms ± 0,6 ms ([captura](1build.png)).
 
 ## Mantenimiento
 
