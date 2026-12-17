@@ -95,6 +95,14 @@ Para comprobar la sintaxis del código, sin compilarlo:
 
     rex check
 
+## Ejecutar los tests
+
+Para pasar los tests del proyecto:
+
+```
+rex test
+```
+
 ## Configuración del repositorio: [Ver documentación de configuración](docs/configuracion/configuracion.md)
 
 ## Instrucciones para los revisores
