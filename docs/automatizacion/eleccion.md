@@ -16,7 +16,7 @@ Fijados en el [issue #32](https://github.com/SufianEmbark/GestionColaReparacione
    - Tiene que haber tenido algún commit en los últimos 6 meses. Es poco tiempo para que se quede desactualizada, y suficiente para que otros usuarios hayan encontrado los problemas de las versiones nuevas antes que el proyecto.
    - No puede tener más de 50 commits en el último año, más o menos uno por semana, que es un ritmo de cambios que se puede seguir.
    - Entre las que cumplan las dos condiciones, gana la que menos commits tenga en el último año.
-2. **Velocidad (desempate).** Si dos herramientas empatan en commits, gana la que menos tarde en instalarse y, si también empatan, la que menos tarde en ejecutar `check`. La instalación va primero porque en los contenedores y en la integración continua se hace cada vez, y tarda mucho más que lo que cada herramienta añade a `check`.
+2. **Velocidad (desempate).** Si dos herramientas empatan en commits, gana la que menos tarde en instalarse y, si también empatan, la que menos tarde en ejecutar `check`. Va detrás del mantenimiento porque el proyecto es sencillo y no necesita tareas especialmente rápidas. La instalación va primero porque en los contenedores y en la integración continua se hace cada vez, y tarda mucho más que lo que cada herramienta añade a `check`.
 
 ### Aplicación
 
