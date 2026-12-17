@@ -16,4 +16,4 @@ Medidas con hyperfine:
 - [rex](https://github.com/croviatrust/rex) 0.5.0: instalación 0,567 s ± 0,224 s, check 5,0 ms ± 0,4 ms ([captura](rex.png)).
 - [grog](https://github.com/chrismatix/grog) 0.50.0: instalación 9,078 s ± 4,944 s, check 518,9 ms ± 0,9 ms ([captura](grog.png)).
 
-rex es la que menos tarda en instalarse (0,567 s, frente a 1,111 s de 1build, que es la siguiente) y también en ejecutar `check` (5,0 ms). Por eso elijo **rex**. Es una herramienta reciente y su versión es la 0.5.0, así que puede haber cambios que rompan la configuración, pero en este proyecto es una sola línea por tarea y se adaptaría enseguida.
+rex es la que menos tarda en instalarse (0,567 s, frente a 1,111 s de 1build, que es la siguiente) y también en ejecutar `check` (5,0 ms). Además, es una herramienta nueva (versión 0.5.0), distinta de las que se usan habitualmente, y por eso no la descarto. Por eso elijo **rex**. Si cambia su formato, en este proyecto es una sola línea por tarea y se adaptaría enseguida.
