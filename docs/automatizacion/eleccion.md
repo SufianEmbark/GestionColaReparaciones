@@ -6,22 +6,14 @@ Se elige Go Modules, el sistema oficial de gestión de dependencias integrado en
 
 ## Gestor de tareas
 
-Las medidas están en [medidas.md](medidas.md).
+Después de la revisión en clase, el único criterio es la velocidad ([issue #32](https://github.com/SufianEmbark/GestionColaReparaciones/issues/32)): gana la que menos tarde en instalarse y, si empatan, la que menos tarde en ejecutar `check`. La instalación va primero porque en los contenedores y en la integración continua se hace cada vez, y tarda mucho más que lo que cada herramienta añade a `check`.
 
-### Criterios
+Medidas con hyperfine:
 
-Fijados en el [issue #32](https://github.com/SufianEmbark/GestionColaReparaciones/issues/32#issuecomment-7741274350) antes de medir:
+- [taskctl](https://github.com/taskctl/taskctl) 1.4.2: instalación 1,286 s ± 0,563 s, check 5,7 ms ± 0,6 ms ([captura](taskctl.png)).
+- [lets](https://github.com/lets-cli/lets) 0.0.64: instalación 2,149 s ± 0,830 s, check 10,8 ms ± 1,1 ms ([captura](lets.png)).
+- [1build](https://github.com/gopinath-langote/1build) 1.10.4: instalación 1,111 s ± 0,572 s, check 6,0 ms ± 0,6 ms ([captura](1build.png)).
+- [rex](https://github.com/croviatrust/rex) 0.5.0: instalación 0,567 s ± 0,224 s, check 5,0 ms ± 0,4 ms ([captura](rex.png)).
+- [grog](https://github.com/chrismatix/grog) 0.50.0: instalación 9,078 s ± 4,944 s, check 518,9 ms ± 0,9 ms ([captura](grog.png)).
 
-1. **Mantenimiento.** Lo más importante es no tener que retocar la configuración del proyecto ni sustituir la herramienta. Por eso:
-   - Tiene que haber tenido algún commit en los últimos 6 meses. Es poco tiempo para que se quede desactualizada, y suficiente para que otros usuarios hayan encontrado los problemas de las versiones nuevas antes que el proyecto.
-   - No puede tener más de 50 commits en el último año, más o menos uno por semana, que es un ritmo de cambios que se puede seguir.
-   - Entre las que cumplan las dos condiciones, gana la que menos commits tenga en el último año.
-2. **Velocidad (desempate).** Si dos herramientas empatan en commits, gana la que menos tarde en instalarse y, si también empatan, la que menos tarde en ejecutar `check`. Va detrás del mantenimiento porque el proyecto es sencillo y no necesita tareas especialmente rápidas. La instalación va primero porque en los contenedores y en la integración continua se hace cada vez, y tarda mucho más que lo que cada herramienta añade a `check`.
-
-### Aplicación
-
-- 1build tuvo su último commit el 3 de marzo de 2026, hace más de seis meses, y queda descartada.
-- lets (239 commits en el último año) y grog (126) pasan de 50, y quedan descartadas.
-- taskctl (46 commits) y rex (27) cumplen las dos condiciones.
-
-Por eso elijo **rex**, la que menos commits ha tenido en el último año. Como no empata con taskctl, no hace falta desempatar por velocidad. Su versión es la 0.5.0, así que puede haber cambios que rompan la configuración, pero en este proyecto es una sola línea por tarea y se adaptaría enseguida.
+rex es la que menos tarda en instalarse (0,567 s, frente a 1,111 s de 1build, que es la siguiente) y también en ejecutar `check` (5,0 ms). Por eso elijo **rex**. Es una herramienta reciente y su versión es la 0.5.0, así que puede haber cambios que rompan la configuración, pero en este proyecto es una sola línea por tarea y se adaptaría enseguida.
