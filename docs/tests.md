@@ -87,3 +87,17 @@ biff: prepara el reparto antes de cada caso, empata en tiempo con goblin y, de l
 - [ginkgo](https://onsi.github.io/ginkgo/), la orden de Ginkgo, que compila las suites y las lanza ella misma.
 
 No cuento [tparse](https://github.com/mfridman/tparse), que solo resume lo que saca `go test`, ni [gotestsum](https://github.com/gotestyourself/gotestsum), de otra sección de awesome-go, que lanza `go test` y solo cambia cómo se ven los resultados.
+
+
+### Pruebas
+
+He copiado el test del reparto escrito con biff a una carpeta aparte y le he quitado el permiso de escritura con `chmod -R a-w`. Después lo he lanzado con las dos órdenes:
+
+![go test y ginkgo con el código en solo lectura](img/orden-solo-lectura.png)
+
+- `go test` pasa los tests: compila en una carpeta temporal, fuera del repositorio.
+- `ginkgo` falla con `permission denied`: compila el test y copia el binario (`biff.test`) dentro de la carpeta del paquete. No tiene ninguna opción para dejarlo en otro sitio; `--output-dir` solo cambia dónde van los informes.
+
+### Decisión
+
+go test, porque es la única que lanza los tests sin escribir nada en el repositorio. No hace falta desempatar por tiempo.
