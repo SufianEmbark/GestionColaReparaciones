@@ -1,11 +1,19 @@
 # Herramientas de test
 
+Las opciones de cada nivel las saco de la sección [Testing Frameworks de awesome-go](https://github.com/avelino/awesome-go#testing-frameworks). Mis tests llaman a funciones del modelo y comprueban lo que devuelven, así que dejo fuera las que son para probar APIs HTTP, bases de datos, contenedores, cobertura o programas de terminal.
+
 ## Biblioteca de aserciones
 
 ### Criterios
 
 1. Que compare las fechas por el instante sin tener que programarlo yo, también cuando van dentro de una llamada o de una lista de citas. El problema son fechas casi todo el rato: cuándo llamó el cliente, desde cuándo hay material, qué día es cada cita. En Go, dos fechas del mismo instante salen distintas si llevan distinta zona horaria (en invierno, las 17:00 en Madrid son las 16:00 en UTC), y la documentación de `time` dice que se comparen con `Equal`. Si el test espera una fecha y el código la ha construido en otra zona, falla aunque el código esté bien.
 2. Si empatan, lo que tarda `go test -count=1` con el mismo test escrito con cada una, medido con hyperfine, porque lanzo los tests cada vez que cambio el código. Si la diferencia entre dos es menor que su desviación, empatan.
+
+### Opciones
+
+- Sin biblioteca: un `if` con `reflect.DeepEqual` y `t.Errorf`, del paquete estándar `testing`.
+- [assert](https://github.com/go-playground/assert), [be](https://github.com/carlmjohnson/be), [go-cmp](https://github.com/google/go-cmp), [go-testdeep](https://github.com/maxatome/go-testdeep), [go-testpredicate](https://github.com/maargenton/go-testpredicate), [gocrest](https://github.com/corbym/gocrest), [Gomega](https://github.com/onsi/gomega), [gotest.tools](https://github.com/gotestyourself/gotest.tools), [Hamcrest](https://github.com/rdrdr/hamcrest), [is](https://github.com/matryer/is), [should](https://github.com/Kairum-Labs/should), [Testify](https://github.com/stretchr/testify), [trial](https://github.com/jgroeneveld/trial) y [Tt](https://github.com/vcaesar/tt).
+- [got](https://github.com/ysmood/got) y [testza](https://github.com/MarvinJWendt/testza), que traen aserciones además de otras cosas.
 
 ## Framework de tests
 
@@ -14,9 +22,23 @@
 1. Que prepare lo que necesita cada caso antes de lanzarlo, sin tener que programarlo yo en cada test. Casi todos los tests parten de un reparto con citas ya dadas (#15, #35, #38, #39), y el reparto cambia al añadirle citas. Si un caso añade una cita y el siguiente usa el mismo reparto, hereda esa cita y falla aunque el código esté bien.
 2. Si empatan, lo que tarda `go test -count=1` con el mismo test escrito con cada uno, medido igual que en las aserciones.
 
+### Opciones
+
+- El paquete estándar [testing](https://pkg.go.dev/testing).
+- [axiom](https://github.com/Nikita-Filonov/axiom), [biff](https://github.com/fulldump/biff), [Ginkgo](https://onsi.github.io/ginkgo/), [goblin](https://github.com/franela/goblin), [gocheck](https://labix.org/gocheck), [GoConvey](https://github.com/smartystreets/goconvey), [godog](https://github.com/cucumber/godog), [gogiven](https://github.com/corbym/gogiven), [gospecify](https://github.com/stesla/gospecify), [gosuite](https://github.com/pavlo/gosuite), [got](https://github.com/ysmood/got), [testcase](https://github.com/adamluzsi/testcase), [Testo](https://github.com/ozontech/testo) y la suite de [Testify](https://github.com/stretchr/testify).
+
+No cuento [fixenv](https://github.com/rekby/fixenv), que se usa dentro de los tests de `testing` pero no los organiza, ni [gherkingen](https://github.com/hedhyw/gherkingen), que solo genera código.
+
 ## Herramienta para ejecutar los tests
 
 ### Criterios
 
 1. Que pueda lanzar los tests sin escribir nada dentro del repositorio, porque en el objetivo 5 el contenedor monta el código en solo lectura.
 2. Si cumplen varias, lo que tarda en lanzar los mismos tests, medido con hyperfine.
+
+### Opciones
+
+- [go test](https://pkg.go.dev/cmd/go#hdr-Test_packages), que viene con Go.
+- [ginkgo](https://onsi.github.io/ginkgo/), la orden de Ginkgo, que compila las suites y las lanza ella misma.
+
+No cuento [tparse](https://github.com/mfridman/tparse), que solo resume lo que saca `go test`, ni [gotestsum](https://github.com/gotestyourself/gotestsum), de otra sección de awesome-go, que lanza `go test` y solo cambia cómo se ven los resultados.
