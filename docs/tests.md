@@ -47,6 +47,33 @@ gotest.tools, porque es la única que cumple el primer criterio. No hace falta d
 
 No cuento [fixenv](https://github.com/rekby/fixenv), que se usa dentro de los tests de `testing` pero no los organiza, ni [gherkingen](https://github.com/hedhyw/gherkingen), que solo genera código.
 
+
+### Pruebas
+
+He escrito el mismo test con cada opción, en una carpeta aparte con una copia de `internal/reparacion`. El reparto de partida ya tiene una cita el lunes 11/01/2027 a las 17:00. Un caso le da otra el lunes a las 19:00 y el otro, el martes a las 17:00, y los dos esperan dos citas. El reparto de partida lo preparo una sola vez, en el sitio que tiene cada framework para preparar cada caso. Si los dos casos comparten el mismo reparto, el que vaya segundo encuentra tres citas y falla, se lancen en el orden que se lancen.
+
+![Resultado del test del reparto con cada framework](img/framework-preparacion.png)
+
+- `testing` y gogiven fallan: no tienen dónde preparar algo antes de cada caso, así que el reparto se prepara una vez para los dos.
+- gospecify no se puede usar con `go test`: es de antes de Go 1 y es un programa, no un paquete que se pueda importar.
+- Los otros doce pasan.
+
+Entre los doce mido el tiempo con hyperfine, lanzando `go test -count=1` con cada carpeta (`--warmup 3 --runs 30 -N`):
+
+![Tiempo de go test con cada framework](img/framework-tiempo.png)
+
+goblin (157,5 ± 4,3 ms) y biff (162,1 ± 4,8 ms) empatan: se llevan 4,6 ms, menos que la desviación de biff. El siguiente, GoConvey (170,5 ± 4,2 ms), ya está a 8,4 ms de biff.
+
+Como la biblioteca de aserciones ya está elegida, he probado los dos con una aserción de gotest.tools que falla a propósito:
+
+![goblin y biff con una aserción de gotest.tools que falla](img/framework-gotesttools.png)
+
+biff da el fallo al momento. goblin se queda esperando 5 segundos y lo da como "Test exceeded 5s"; el fallo de verdad solo sale después, fuera de su informe. Con goblin no puedo usar gotest.tools.
+
+### Decisión
+
+biff: prepara el reparto antes de cada caso, empata en tiempo con goblin y, de los dos, es el que funciona con gotest.tools.
+
 ## Herramienta para ejecutar los tests
 
 ### Criterios
