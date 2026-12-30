@@ -2,27 +2,21 @@
 
 ## Biblioteca de aserciones
 
-Es lo que compara el resultado que da una función con el que tiene que dar, y marca el test como fallido si no coinciden.
-
 ### Criterios
 
-1. Lo que tarda `go test -count=1` con el mismo test escrito con cada opción, medido con hyperfine, porque los tests se lanzan cada vez que se cambia el código (la F de FIRST). Si la diferencia entre dos es menor que su desviación, empatan.
-2. Si empatan, gana la que no use ningún otro proyecto de la asignatura, para no repetir lo que ya hay.
+1. Que compare las fechas por el instante sin tener que programarlo yo, también cuando van dentro de una llamada o de una lista de citas. El problema son fechas casi todo el rato: cuándo llamó el cliente, desde cuándo hay material, qué día es cada cita. En Go, dos fechas del mismo instante salen distintas si llevan distinta zona horaria (en invierno, las 17:00 en Madrid son las 16:00 en UTC), y la documentación de `time` dice que se comparen con `Equal`. Si el test espera una fecha y el código la ha construido en otra zona, falla aunque el código esté bien.
+2. Si empatan, lo que tarda `go test -count=1` con el mismo test escrito con cada una, medido con hyperfine, porque lanzo los tests cada vez que cambio el código. Si la diferencia entre dos es menor que su desviación, empatan.
 
 ## Framework de tests
 
-Es lo que organiza los tests: los agrupa por casos con un nombre, para saber cuál falla.
-
 ### Criterios
 
-1. Lo que tarda `go test -count=1` con el mismo test escrito con cada opción, medido con hyperfine (la F de FIRST). Si la diferencia entre dos es menor que su desviación, empatan.
-2. Si empatan, gana el que no use ningún otro proyecto de la asignatura.
+1. Que prepare lo que necesita cada caso antes de lanzarlo, sin tener que programarlo yo en cada test. Casi todos los tests parten de un reparto con citas ya dadas (#15, #35, #38, #39), y el reparto cambia al añadirle citas. Si un caso añade una cita y el siguiente usa el mismo reparto, hereda esa cita y falla aunque el código esté bien.
+2. Si empatan, lo que tarda `go test -count=1` con el mismo test escrito con cada uno, medido igual que en las aserciones.
 
 ## Herramienta para ejecutar los tests
 
-Es la orden que busca los tests, los compila, los lanza e informa de cuáles pasan y cuáles fallan.
-
 ### Criterios
 
-1. Que no escriba ficheros dentro del repositorio al lanzar los tests, porque en el objetivo 5 no se podrá escribir en el directorio de los fuentes.
-2. Si cumplen varias, gana la que menos tarde en lanzar los mismos tests, medido con hyperfine.
+1. Que pueda lanzar los tests sin escribir nada dentro del repositorio, porque en el objetivo 5 el contenedor monta el código en solo lectura.
+2. Si cumplen varias, lo que tarda en lanzar los mismos tests, medido con hyperfine.
