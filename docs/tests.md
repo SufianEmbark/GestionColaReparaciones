@@ -14,8 +14,7 @@ Las opciones de cada nivel las saco de la sección [Testing Frameworks de awesom
 - Sin biblioteca: un `if` con `reflect.DeepEqual` y `t.Errorf`, del paquete estándar `testing`.
 - [assert](https://github.com/go-playground/assert), [be](https://github.com/carlmjohnson/be), [go-testdeep](https://github.com/maxatome/go-testdeep), [go-testpredicate](https://github.com/maargenton/go-testpredicate), [gocrest](https://github.com/corbym/gocrest), [Gomega](https://github.com/onsi/gomega), [gotest.tools](https://github.com/gotestyourself/gotest.tools), [Hamcrest](https://github.com/rdrdr/hamcrest), [is](https://github.com/matryer/is), [should](https://github.com/Kairum-Labs/should), [Testify](https://github.com/stretchr/testify), [trial](https://github.com/jgroeneveld/trial) y [Tt](https://github.com/vcaesar/tt).
 - [got](https://github.com/ysmood/got) y [testza](https://github.com/MarvinJWendt/testza), que traen aserciones además de otras cosas.
-
-No cuento [go-cmp](https://github.com/google/go-cmp), aunque esté en la lista: no es una biblioteca de aserciones. Compara dos valores y devuelve las diferencias, pero el fallo del test lo tengo que marcar yo con un `if` y `t.Error`. gotest.tools la usa por dentro para comparar.
+- [go-cmp](https://github.com/google/go-cmp), que tiene una sola aserción: compara dos valores y dice en qué se diferencian.
 
 ### Pruebas
 
@@ -24,14 +23,20 @@ He escrito el mismo test con cada opción, en una carpeta aparte con una copia d
 ![Resultado del test de fechas con cada opción](img/aserciones-fechas.png)
 
 - gotest.tools pasa el primer test con `assert.DeepEqual`, pasándole la opción `AllowUnexported` de go-cmp con `Cita` y `Llamada`, porque sus campos van en minúscula. Sin esa opción no puede mirar dentro y el test falla.
-- go-cmp también lo pasa, pero no cuenta, por lo dicho arriba.
+- go-cmp también lo pasa.
 - El resto falla aunque el instante sea el mismo, porque no compara las fechas con `Equal`.
 - Hamcrest no compila con el Go actual.
 - En el segundo test fallan todas, así que todas detectan una fecha distinta de verdad.
 
+Como go-cmp y gotest.tools cumplen el primer criterio, mido con hyperfine lo que tarda `go test -count=1` con cada una (`--warmup 3 --runs 30 -N`). Lanzo solo `TestMismoInstante`, porque `TestOtraHora` falla a propósito:
+
+![Tiempo de go test con go-cmp y con gotest.tools](img/aserciones-tiempo.png)
+
+go-cmp (226,1 ± 7,8 ms) tarda 13 ms menos que gotest.tools (239,1 ± 7,0 ms). Es más que la desviación de las dos, así que no empatan.
+
 ### Decisión
 
-gotest.tools, porque es la única que cumple el primer criterio. No hace falta desempatar por tiempo.
+go-cmp, porque cumple el primer criterio y, de las dos que lo cumplen, es la que tarda menos.
 
 ## Framework de tests
 
