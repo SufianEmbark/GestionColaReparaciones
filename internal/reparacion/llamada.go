@@ -54,3 +54,23 @@ func (llamada *Llamada) DesdeCuando() time.Time {
 	}
 	return llamada.momento
 }
+
+// tramosDisponibles devuelve las partes de un tramo libre en las que puede estar el
+// cliente. Si no ha puesto ninguna condición, le sirve el tramo entero.
+func (llamada *Llamada) tramosDisponibles(libre Tramo) []Tramo {
+	if len(llamada.disponibilidad) == 0 {
+		return []Tramo{libre}
+	}
+	var tramos []Tramo
+	for _, disponible := range llamada.disponibilidad {
+		if disponible.dia != libre.inicio.Weekday() {
+			continue
+		}
+		inicio := masTarde(libre.inicio, aLaHora(libre.inicio, disponible.inicio))
+		fin := masTemprano(libre.fin, aLaHora(libre.inicio, disponible.fin))
+		if inicio.Before(fin) {
+			tramos = append(tramos, Tramo{inicio: inicio, fin: fin})
+		}
+	}
+	return tramos
+}

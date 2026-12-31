@@ -10,7 +10,7 @@ import (
 )
 
 // Deja a gotest.tools mirar los campos en minúscula de las citas y las llamadas.
-var camposPrivados = gocmp.AllowUnexported(Cita{}, Llamada{})
+var camposPrivados = gocmp.AllowUnexported(Cita{}, Llamada{}, Tramo{})
 
 func TestCitasDeUnaLlamada(t *testing.T) {
 	biff.Alternative("una llamada", func(a *biff.A) {
@@ -79,6 +79,33 @@ func TestDesdeCuandoSePuedeIr(t *testing.T) {
 		a.Alternative("con el material ya disponible desde antes de llamar se puede hacer desde que llama", func(a *biff.A) {
 			llamada := apuntar(t, Electricidad, Normal, llamo, octubre(12, 0, 0), 2*time.Hour)
 			assert.DeepEqual(t, llamada.DesdeCuando(), llamo)
+		})
+	})
+}
+
+func TestTramosQueLeVienenBienAlCliente(t *testing.T) {
+	biff.Alternative("un tramo libre del lunes 19 de 17:00 a 19:00", func(a *biff.A) {
+		libre := Tramo{inicio: octubre(19, 17, 0), fin: octubre(19, 19, 0)}
+		llamadaDeUnClienteQuePuede := func(disponibilidad ...DisponibilidadDiaria) *Llamada {
+			return apuntar(t, Otro, Normal, octubre(15, 10, 0), sinMaterial, time.Hour, disponibilidad...)
+		}
+
+		a.Alternative("le sirve entero a un cliente que no pone condiciones", func(a *biff.A) {
+			llamada := llamadaDeUnClienteQuePuede()
+			assert.DeepEqual(t, llamada.tramosDisponibles(libre), []Tramo{libre}, camposPrivados)
+		})
+		a.Alternative("solo le sirve de 18:30 a 19:00 al de la puerta de garaje de T9, que puede de 18:30 a 20:30", func(a *biff.A) {
+			llamada := llamadaDeUnClienteQuePuede(NewDisponibilidadDiaria(time.Monday, 18*time.Hour+30*time.Minute, FinHorario))
+			esperado := []Tramo{{inicio: octubre(19, 18, 30), fin: octubre(19, 19, 0)}}
+			assert.DeepEqual(t, llamada.tramosDisponibles(libre), esperado, camposPrivados)
+		})
+		a.Alternative("no le sirve a un cliente que solo puede los martes", func(a *biff.A) {
+			llamada := llamadaDeUnClienteQuePuede(NewDisponibilidadDiaria(time.Tuesday, InicioHorario, FinHorario))
+			assert.Equal(t, len(llamada.tramosDisponibles(libre)), 0)
+		})
+		a.Alternative("no le sirve a un cliente que ese día solo puede a partir de las 19:00", func(a *biff.A) {
+			llamada := llamadaDeUnClienteQuePuede(NewDisponibilidadDiaria(time.Monday, 19*time.Hour, FinHorario))
+			assert.Equal(t, len(llamada.tramosDisponibles(libre)), 0)
 		})
 	})
 }
