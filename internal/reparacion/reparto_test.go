@@ -87,3 +87,39 @@ func TestDarCitas(t *testing.T) {
 		})
 	})
 }
+
+func TestHorasMuertas(t *testing.T) {
+	biff.Alternative("un reparto con la fuga del lunes 19 de 17:00 a 19:00", func(a *biff.A) {
+		reparto, fuga := repartoConUnaCita(t)
+		// DarCitas le daría a la luz el lunes a las 19:00. Aquí se le da el martes a
+		// propósito, para ver cuándo eso deja horas muertas.
+		darleElMartes := func(luz *Llamada) {
+			reparto.citasPorInicio[octubre(20, 17, 0).Unix()] = Cita{llamada: luz, duracion: time.Hour}
+		}
+
+		a.Alternative("si no hay más trabajos, no deja horas muertas", func(a *biff.A) {
+			assert.Equal(t, reparto.HorasMuertas(), time.Duration(0))
+		})
+		a.Alternative("si la fuga se hiciera a las 18:30, se perderían las tres medias horas de antes", func(a *biff.A) {
+			reparto.citasPorInicio = map[int64]Cita{octubre(19, 18, 30).Unix(): {llamada: fuga, duracion: 2 * time.Hour}}
+			assert.Equal(t, reparto.HorasMuertas(), 90*time.Minute)
+		})
+		a.Alternative("dejar para el martes una luz que se podía hacer el lunes pierde de 19:00 a 20:30", func(a *biff.A) {
+			darleElMartes(apuntar(t, Electricidad, PuedeEsperar, octubre(19, 10, 0), sinMaterial, time.Hour))
+			assert.Equal(t, reparto.HorasMuertas(), 90*time.Minute)
+		})
+		a.Alternative("si la luz llama a las 19:30, la media hora de antes no cuenta", func(a *biff.A) {
+			darleElMartes(apuntar(t, Electricidad, PuedeEsperar, octubre(19, 19, 30), sinMaterial, time.Hour))
+			assert.Equal(t, reparto.HorasMuertas(), time.Hour)
+		})
+		a.Alternative("si a la luz le falta el material hasta el martes, las horas del lunes no cuentan", func(a *biff.A) {
+			darleElMartes(apuntar(t, Electricidad, PuedeEsperar, octubre(19, 10, 0), octubre(20, 0, 0), time.Hour))
+			assert.Equal(t, reparto.HorasMuertas(), time.Duration(0))
+		})
+		a.Alternative("si el cliente de la luz solo puede los martes, las horas del lunes no cuentan", func(a *biff.A) {
+			soloLosMartes := NewDisponibilidadDiaria(time.Tuesday, InicioHorario, FinHorario)
+			darleElMartes(apuntar(t, Electricidad, PuedeEsperar, octubre(19, 10, 0), sinMaterial, time.Hour, soloLosMartes))
+			assert.Equal(t, reparto.HorasMuertas(), time.Duration(0))
+		})
+	})
+}

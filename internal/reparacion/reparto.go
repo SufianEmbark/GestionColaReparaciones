@@ -106,3 +106,79 @@ func (reparto *Reparto) finUltimaCita() time.Time {
 	}
 	return fin
 }
+
+// BloqueMetrica es lo que dura cada bloque en que se divide el horario para la métrica.
+const BloqueMetrica = 30 * time.Minute
+
+// HorasMuertas devuelve el tiempo del horario en que no hay ninguna cita habiendo
+// algún trabajo que se podría hacer: ya llamado, sin terminar, con el material y con
+// el cliente disponible. Se cuenta en bloques de media hora.
+func (reparto *Reparto) HorasMuertas() time.Duration {
+	visitas := reparto.visitasPorLlamada()
+	if len(visitas) == 0 {
+		return 0
+	}
+	var primeraLlamada time.Time
+	for llamada := range visitas {
+		if primeraLlamada.IsZero() || llamada.momento.Before(primeraLlamada) {
+			primeraLlamada = llamada.momento
+		}
+	}
+	ocupados := reparto.tramosOcupados()
+	var muertas time.Duration
+	for dia := aLaHora(primeraLlamada, 0); dia.Before(reparto.finUltimaCita()); dia = dia.AddDate(0, 0, 1) {
+		if dia.Weekday() < PrimerDiaLaborable || dia.Weekday() > UltimoDiaLaborable {
+			continue
+		}
+		for inicio := aLaHora(dia, InicioHorario); inicio.Before(aLaHora(dia, FinHorario)); inicio = inicio.Add(BloqueMetrica) {
+			bloque := Tramo{inicio: inicio, fin: inicio.Add(BloqueMetrica)}
+			if !algunoSolapa(ocupados, bloque) && algunaSePodiaHacer(visitas, bloque) {
+				muertas += BloqueMetrica
+			}
+		}
+	}
+	return muertas
+}
+
+// visitasDeUnaLlamada guarda cuándo empieza la primera visita de una llamada y cuándo acaba la última.
+type visitasDeUnaLlamada struct {
+	primera time.Time
+	fin     time.Time
+}
+
+func (reparto *Reparto) visitasPorLlamada() map[*Llamada]visitasDeUnaLlamada {
+	visitas := map[*Llamada]visitasDeUnaLlamada{}
+	for inicio, cita := range reparto.citasPorInicio {
+		empieza := time.Unix(inicio, 0)
+		acaba := empieza.Add(cita.duracion)
+		deLaLlamada, yaEsta := visitas[cita.llamada]
+		if !yaEsta || empieza.Before(deLaLlamada.primera) {
+			deLaLlamada.primera = empieza
+		}
+		deLaLlamada.fin = masTarde(deLaLlamada.fin, acaba)
+		visitas[cita.llamada] = deLaLlamada
+	}
+	return visitas
+}
+
+func algunoSolapa(ocupados []Tramo, bloque Tramo) bool {
+	for _, ocupado := range ocupados {
+		if ocupado.inicio.Before(bloque.fin) && ocupado.fin.After(bloque.inicio) {
+			return true
+		}
+	}
+	return false
+}
+
+func algunaSePodiaHacer(visitas map[*Llamada]visitasDeUnaLlamada, bloque Tramo) bool {
+	for llamada, deLaLlamada := range visitas {
+		pendiente := !llamada.momento.After(bloque.inicio) && bloque.inicio.Before(deLaLlamada.fin)
+		conMaterial := !llamada.materialDesde.After(bloque.inicio)
+		disponibles := llamada.tramosDisponibles(bloque)
+		puedeElCliente := len(disponibles) == 1 && disponibles[0].duracion() == bloque.duracion()
+		if pendiente && conMaterial && puedeElCliente {
+			return true
+		}
+	}
+	return false
+}
