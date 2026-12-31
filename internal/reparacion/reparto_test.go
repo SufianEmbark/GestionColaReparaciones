@@ -123,3 +123,30 @@ func TestHorasMuertas(t *testing.T) {
 		})
 	})
 }
+
+func TestPeoresEsperas(t *testing.T) {
+	biff.Alternative("un reparto con la fuga urgente del lunes 19, que llamó a las 9:00 y va a las 17:00", func(a *biff.A) {
+		reparto, _ := repartoConUnaCita(t)
+		aire := apuntar(t, AiresAcondicionados, Normal, octubre(6, 14, 0), sinMaterial, 2*time.Hour)
+		reparto.citasPorInicio[octubre(13, 17, 0).Unix()] = Cita{llamada: aire, duracion: 2 * time.Hour}
+
+		a.Alternative("el aire de T5, que llamó el martes 6 a las 14:00 y va el martes 13 a las 17:00, es la peor espera de los normales", func(a *biff.A) {
+			otroAire := apuntar(t, AiresAcondicionados, Normal, octubre(12, 14, 0), sinMaterial, time.Hour)
+			reparto.citasPorInicio[octubre(14, 17, 0).Unix()] = Cita{llamada: otroAire, duracion: time.Hour}
+			assert.DeepEqual(t, reparto.PeoresEsperas(), map[Urgencia]time.Duration{
+				Urgente: 8 * time.Hour,
+				Normal:  7*24*time.Hour + 3*time.Hour,
+			})
+		})
+		a.Alternative("un trabajo en dos visitas espera solo hasta la primera", func(a *biff.A) {
+			fachada := apuntar(t, Pintura, PuedeEsperar, octubre(19, 14, 0), sinMaterial, 5*time.Hour)
+			reparto.citasPorInicio[octubre(21, 17, 0).Unix()] = Cita{llamada: fachada, duracion: 3 * time.Hour}
+			reparto.citasPorInicio[octubre(22, 17, 0).Unix()] = Cita{llamada: fachada, duracion: 2 * time.Hour}
+			assert.DeepEqual(t, reparto.PeoresEsperas(), map[Urgencia]time.Duration{
+				Urgente:      8 * time.Hour,
+				Normal:       7*24*time.Hour + 3*time.Hour,
+				PuedeEsperar: 2*24*time.Hour + 3*time.Hour,
+			})
+		})
+	})
+}

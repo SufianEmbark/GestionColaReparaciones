@@ -182,3 +182,13 @@ func algunaSePodiaHacer(visitas map[*Llamada]visitasDeUnaLlamada, bloque Tramo) 
 	}
 	return false
 }
+
+// PeoresEsperas devuelve, para cada urgencia, la mayor espera de un cliente desde
+// que llama hasta su primera visita.
+func (reparto *Reparto) PeoresEsperas() map[Urgencia]time.Duration {
+	peores := map[Urgencia]time.Duration{}
+	for llamada, visitas := range reparto.visitasPorLlamada() {
+		peores[llamada.urgencia] = max(peores[llamada.urgencia], visitas.primera.Sub(llamada.momento))
+	}
+	return peores
+}
