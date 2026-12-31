@@ -5,12 +5,11 @@ import (
 	"time"
 
 	"github.com/fulldump/biff"
-	gocmp "github.com/google/go-cmp/cmp"
-	"gotest.tools/v3/assert"
+	"github.com/google/go-cmp/cmp"
 )
 
-// Deja a gotest.tools mirar los campos en minúscula de los tipos del modelo.
-var camposPrivados = gocmp.AllowUnexported(Cita{}, Llamada{}, Tramo{}, DisponibilidadDiaria{})
+// Deja a go-cmp mirar los campos en minúscula de los tipos del modelo.
+var camposPrivados = cmp.AllowUnexported(Cita{}, Llamada{}, Tramo{}, DisponibilidadDiaria{})
 
 func TestCitasDeUnaLlamada(t *testing.T) {
 	biff.Alternative("una llamada", func(a *biff.A) {
@@ -28,7 +27,7 @@ func TestCitasDeUnaLlamada(t *testing.T) {
 		})
 		a.Alternative("sin duración no se puede apuntar", func(a *biff.A) {
 			_, err := NewLlamada(Pintura, PuedeEsperar, octubre(19, 10, 0), sinMaterial, 0)
-			assert.DeepEqual(t, err, error(DuracionNoPositivaError{Duracion: 0}))
+			comprobar(t, err, DuracionNoPositivaError{Duracion: 0})
 		})
 	})
 }
@@ -42,9 +41,19 @@ func comprobarCitas(t *testing.T, duracion time.Duration, duracionesEsperadas ..
 	for _, duracionCita := range duracionesEsperadas {
 		esperadas = append(esperadas, Cita{llamada: llamada, duracion: duracionCita})
 	}
-	assert.DeepEqual(t, citas, esperadas, camposPrivados)
+	comprobar(t, citas, esperadas)
 	for _, cita := range citas {
-		assert.Assert(t, cita.llamada == llamada, "la cita no es de la llamada que se ha repartido")
+		if cita.llamada != llamada {
+			t.Error("la cita no es de la llamada que se ha repartido")
+		}
+	}
+}
+
+// Falla el test si lo obtenido no es lo esperado, y enseña en qué se diferencian.
+func comprobar(t *testing.T, obtenido, esperado any) {
+	t.Helper()
+	if diferencias := cmp.Diff(esperado, obtenido, camposPrivados); diferencias != "" {
+		t.Errorf("(-esperado +obtenido):\n%s", diferencias)
 	}
 }
 
@@ -60,7 +69,9 @@ func octubre(dia, hora, minuto int) time.Time {
 func apuntar(t *testing.T, tipoTrabajo TipoTrabajo, urgencia Urgencia, momento, materialDesde time.Time, duracion time.Duration, disponibilidad ...DisponibilidadDiaria) *Llamada {
 	t.Helper()
 	llamada, err := NewLlamada(tipoTrabajo, urgencia, momento, materialDesde, duracion, disponibilidad...)
-	assert.NilError(t, err)
+	if err != nil {
+		t.Fatal(err)
+	}
 	return llamada
 }
 
@@ -70,15 +81,15 @@ func TestDesdeCuandoSePuedeIr(t *testing.T) {
 
 		a.Alternative("que no necesita material se puede hacer desde que llama", func(a *biff.A) {
 			llamada := apuntar(t, Electricidad, Normal, llamo, sinMaterial, 2*time.Hour)
-			assert.DeepEqual(t, llamada.DesdeCuando(), llamo)
+			comprobar(t, llamada.DesdeCuando(), llamo)
 		})
 		a.Alternative("que necesita material hasta el lunes 19, como la cámara de la carnicería de T8, no se puede hacer antes", func(a *biff.A) {
 			llamada := apuntar(t, CamarasFrigorificas, Urgente, llamo, octubre(19, 0, 0), 2*time.Hour)
-			assert.DeepEqual(t, llamada.DesdeCuando(), octubre(19, 0, 0))
+			comprobar(t, llamada.DesdeCuando(), octubre(19, 0, 0))
 		})
 		a.Alternative("con el material ya disponible desde antes de llamar se puede hacer desde que llama", func(a *biff.A) {
 			llamada := apuntar(t, Electricidad, Normal, llamo, octubre(12, 0, 0), 2*time.Hour)
-			assert.DeepEqual(t, llamada.DesdeCuando(), llamo)
+			comprobar(t, llamada.DesdeCuando(), llamo)
 		})
 	})
 }
@@ -92,20 +103,20 @@ func TestTramosQueLeVienenBienAlCliente(t *testing.T) {
 
 		a.Alternative("le sirve entero a un cliente que no pone condiciones", func(a *biff.A) {
 			llamada := llamadaDeUnClienteQuePuede()
-			assert.DeepEqual(t, llamada.tramosDisponibles(libre), []Tramo{libre}, camposPrivados)
+			comprobar(t, llamada.tramosDisponibles(libre), []Tramo{libre})
 		})
 		a.Alternative("solo le sirve de 18:30 a 19:00 al de la puerta de garaje de T9, que puede de 18:30 a 20:30", func(a *biff.A) {
 			llamada := llamadaDeUnClienteQuePuede(NewDisponibilidadDiaria(time.Monday, 18*time.Hour+30*time.Minute, FinHorario))
 			esperado := []Tramo{{inicio: octubre(19, 18, 30), fin: octubre(19, 19, 0)}}
-			assert.DeepEqual(t, llamada.tramosDisponibles(libre), esperado, camposPrivados)
+			comprobar(t, llamada.tramosDisponibles(libre), esperado)
 		})
 		a.Alternative("no le sirve a un cliente que solo puede los martes", func(a *biff.A) {
 			llamada := llamadaDeUnClienteQuePuede(NewDisponibilidadDiaria(time.Tuesday, InicioHorario, FinHorario))
-			assert.Equal(t, len(llamada.tramosDisponibles(libre)), 0)
+			comprobar(t, len(llamada.tramosDisponibles(libre)), 0)
 		})
 		a.Alternative("no le sirve a un cliente que ese día solo puede a partir de las 19:00", func(a *biff.A) {
 			llamada := llamadaDeUnClienteQuePuede(NewDisponibilidadDiaria(time.Monday, 19*time.Hour, FinHorario))
-			assert.Equal(t, len(llamada.tramosDisponibles(libre)), 0)
+			comprobar(t, len(llamada.tramosDisponibles(libre)), 0)
 		})
 	})
 }
