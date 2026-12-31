@@ -9,8 +9,8 @@ import (
 	"gotest.tools/v3/assert"
 )
 
-// Deja a gotest.tools mirar los campos en minúscula de las citas y las llamadas.
-var camposPrivados = gocmp.AllowUnexported(Cita{}, Llamada{}, Tramo{})
+// Deja a gotest.tools mirar los campos en minúscula de los tipos del modelo.
+var camposPrivados = gocmp.AllowUnexported(Cita{}, Llamada{}, Tramo{}, DisponibilidadDiaria{})
 
 func TestCitasDeUnaLlamada(t *testing.T) {
 	biff.Alternative("una llamada", func(a *biff.A) {
