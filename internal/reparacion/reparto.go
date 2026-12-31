@@ -192,3 +192,19 @@ func (reparto *Reparto) PeoresEsperas() map[Urgencia]time.Duration {
 	}
 	return peores
 }
+
+// MejorQue dice si este reparto es mejor que otro de los mismos trabajos: primero
+// gana el que deja menos horas muertas y, si empatan, el que hace esperar menos a
+// los urgentes, después a los normales y por último a los que pueden esperar.
+func (reparto *Reparto) MejorQue(otro *Reparto) bool {
+	if muertas, otrasMuertas := reparto.HorasMuertas(), otro.HorasMuertas(); muertas != otrasMuertas {
+		return muertas < otrasMuertas
+	}
+	esperas, otrasEsperas := reparto.PeoresEsperas(), otro.PeoresEsperas()
+	for _, urgencia := range []Urgencia{Urgente, Normal, PuedeEsperar} {
+		if esperas[urgencia] != otrasEsperas[urgencia] {
+			return esperas[urgencia] < otrasEsperas[urgencia]
+		}
+	}
+	return false
+}

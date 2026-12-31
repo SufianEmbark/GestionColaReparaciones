@@ -150,3 +150,39 @@ func TestPeoresEsperas(t *testing.T) {
 		})
 	})
 }
+
+func TestMejorReparto(t *testing.T) {
+	biff.Alternative("una fuga urgente de 2 horas, un aire normal de 1 hora y una luz que puede esperar de media hora, que llaman el lunes 19 por la mañana", func(a *biff.A) {
+		fuga := apuntar(t, Fontaneria, Urgente, octubre(19, 9, 0), sinMaterial, 2*time.Hour)
+		aire := apuntar(t, AiresAcondicionados, Normal, octubre(19, 9, 30), sinMaterial, time.Hour)
+		luz := apuntar(t, Electricidad, PuedeEsperar, octubre(19, 10, 0), sinMaterial, 30*time.Minute)
+		repartir := func(inicioFuga, inicioAire, inicioLuz time.Time) *Reparto {
+			return &Reparto{citasPorInicio: map[int64]Cita{
+				inicioFuga.Unix(): {llamada: fuga, duracion: 2 * time.Hour},
+				inicioAire.Unix(): {llamada: aire, duracion: time.Hour},
+				inicioLuz.Unix():  {llamada: luz, duracion: 30 * time.Minute},
+			}}
+		}
+		porUrgencia := repartir(octubre(19, 17, 0), octubre(19, 19, 0), octubre(19, 20, 0))
+
+		a.Alternative("gana el que no deja horas muertas, aunque haga esperar más a la fuga", func(a *biff.A) {
+			aireAntes := repartir(octubre(19, 18, 0), octubre(19, 17, 0), octubre(19, 20, 0))
+			luzElMartes := repartir(octubre(19, 17, 0), octubre(19, 19, 0), octubre(20, 17, 0))
+			assert.Assert(t, aireAntes.MejorQue(luzElMartes))
+			assert.Assert(t, !luzElMartes.MejorQue(aireAntes))
+		})
+		a.Alternative("con las mismas horas muertas, gana el que hace esperar menos a la fuga, aunque el aire espere más", func(a *biff.A) {
+			aireAntes := repartir(octubre(19, 18, 0), octubre(19, 17, 0), octubre(19, 20, 0))
+			assert.Assert(t, porUrgencia.MejorQue(aireAntes))
+			assert.Assert(t, !aireAntes.MejorQue(porUrgencia))
+		})
+		a.Alternative("si la fuga espera lo mismo, gana el que hace esperar menos al aire, aunque la luz espere más", func(a *biff.A) {
+			luzAntes := repartir(octubre(19, 17, 0), octubre(19, 19, 30), octubre(19, 19, 0))
+			assert.Assert(t, porUrgencia.MejorQue(luzAntes))
+			assert.Assert(t, !luzAntes.MejorQue(porUrgencia))
+		})
+		a.Alternative("un reparto no es mejor que otro igual", func(a *biff.A) {
+			assert.Assert(t, !porUrgencia.MejorQue(repartir(octubre(19, 17, 0), octubre(19, 19, 0), octubre(19, 20, 0))))
+		})
+	})
+}
