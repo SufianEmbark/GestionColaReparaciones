@@ -14,42 +14,52 @@ var camposPrivados = gocmp.AllowUnexported(Cita{}, Llamada{})
 
 func TestCitasDeUnaLlamada(t *testing.T) {
 	biff.Alternative("una llamada", func(a *biff.A) {
-		llamada := &Llamada{}
-
 		a.Alternative("de media hora es una sola cita", func(a *biff.A) {
-			llamada.duracion = 30 * time.Minute
-			comprobarCitas(t, llamada, 30*time.Minute)
+			comprobarCitas(t, 30*time.Minute, 30*time.Minute)
 		})
 		a.Alternative("de 3 horas justas, como pintar la fachada de T3, es una sola cita", func(a *biff.A) {
-			llamada.duracion = 3 * time.Hour
-			comprobarCitas(t, llamada, 3*time.Hour)
+			comprobarCitas(t, 3*time.Hour, 3*time.Hour)
 		})
 		a.Alternative("de 5 horas es una cita de 3 y otra de 2", func(a *biff.A) {
-			llamada.duracion = 5 * time.Hour
-			comprobarCitas(t, llamada, 3*time.Hour, 2*time.Hour)
+			comprobarCitas(t, 5*time.Hour, 3*time.Hour, 2*time.Hour)
 		})
 		a.Alternative("de 7 horas son dos citas de 3 y una de 1", func(a *biff.A) {
-			llamada.duracion = 7 * time.Hour
-			comprobarCitas(t, llamada, 3*time.Hour, 3*time.Hour, time.Hour)
+			comprobarCitas(t, 7*time.Hour, 3*time.Hour, 3*time.Hour, time.Hour)
 		})
-		a.Alternative("sin duración da DuracionNoPositivaError", func(a *biff.A) {
-			_, err := llamada.Citas()
+		a.Alternative("sin duración no se puede apuntar", func(a *biff.A) {
+			_, err := NewLlamada(Pintura, PuedeEsperar, octubre(19, 10, 0), sinMaterial, 0)
 			assert.DeepEqual(t, err, error(DuracionNoPositivaError{Duracion: 0}))
 		})
 	})
 }
 
-// Comprueba que la llamada se reparte en citas con esas duraciones y que todas son de esa llamada.
-func comprobarCitas(t *testing.T, llamada *Llamada, duraciones ...time.Duration) {
+// Comprueba que una llamada de esa duración se reparte en citas de esas duraciones y que todas son de esa llamada.
+func comprobarCitas(t *testing.T, duracion time.Duration, duracionesEsperadas ...time.Duration) {
 	t.Helper()
-	citas, err := llamada.Citas()
-	assert.NilError(t, err)
+	llamada := apuntar(t, Pintura, PuedeEsperar, octubre(19, 10, 0), sinMaterial, duracion)
+	citas := llamada.Citas()
 	var esperadas []Cita
-	for _, duracion := range duraciones {
-		esperadas = append(esperadas, Cita{llamada: llamada, duracion: duracion})
+	for _, duracionCita := range duracionesEsperadas {
+		esperadas = append(esperadas, Cita{llamada: llamada, duracion: duracionCita})
 	}
 	assert.DeepEqual(t, citas, esperadas, camposPrivados)
 	for _, cita := range citas {
 		assert.Assert(t, cita.llamada == llamada, "la cita no es de la llamada que se ha repartido")
 	}
+}
+
+// Sin fecha de material, la llamada no lo necesita.
+var sinMaterial time.Time
+
+// Fecha y hora de octubre de 2026, el mes de los datos de la hoja.
+func octubre(dia, hora, minuto int) time.Time {
+	return time.Date(2026, time.October, dia, hora, minuto, 0, 0, time.UTC)
+}
+
+// Apunta una llamada para un test, que se para si no se puede apuntar.
+func apuntar(t *testing.T, tipoTrabajo TipoTrabajo, urgencia Urgencia, momento, materialDesde time.Time, duracion time.Duration, disponibilidad ...DisponibilidadDiaria) *Llamada {
+	t.Helper()
+	llamada, err := NewLlamada(tipoTrabajo, urgencia, momento, materialDesde, duracion, disponibilidad...)
+	assert.NilError(t, err)
+	return llamada
 }

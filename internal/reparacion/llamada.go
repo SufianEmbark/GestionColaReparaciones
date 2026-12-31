@@ -19,16 +19,29 @@ type DuracionNoPositivaError struct {
 }
 
 func (duracionNoPositiva DuracionNoPositivaError) Error() string {
-	return fmt.Sprintf("no se puede dar cita a un trabajo que dura %s", duracionNoPositiva.Duracion)
+	return fmt.Sprintf("no se puede apuntar un trabajo que dura %s", duracionNoPositiva.Duracion)
 }
 
-func (llamada *Llamada) Citas() ([]Cita, error) {
-	if llamada.duracion <= 0 {
-		return nil, DuracionNoPositivaError{Duracion: llamada.duracion}
+// NewLlamada apunta lo que Haquin sabe en la llamada. Sin fecha de material es que el
+// trabajo no lo necesita, y sin disponibilidad es que al cliente le vale cualquier tarde.
+func NewLlamada(tipoTrabajo TipoTrabajo, urgencia Urgencia, momento, materialDesde time.Time, duracion time.Duration, disponibilidad ...DisponibilidadDiaria) (*Llamada, error) {
+	if duracion <= 0 {
+		return nil, DuracionNoPositivaError{Duracion: duracion}
 	}
+	return &Llamada{
+		tipoTrabajo:    tipoTrabajo,
+		urgencia:       urgencia,
+		momento:        momento,
+		materialDesde:  materialDesde,
+		duracion:       duracion,
+		disponibilidad: disponibilidad,
+	}, nil
+}
+
+func (llamada *Llamada) Citas() []Cita {
 	var citas []Cita
 	for pendiente := llamada.duracion; pendiente > 0; pendiente -= DuracionMaximaCita {
 		citas = append(citas, Cita{llamada: llamada, duracion: min(pendiente, DuracionMaximaCita)})
 	}
-	return citas, nil
+	return citas
 }
