@@ -69,15 +69,9 @@ Entre los doce mido el tiempo con hyperfine, lanzando `go test -count=1` con cad
 
 goblin (157,5 ± 4,3 ms) y biff (162,1 ± 4,8 ms) empatan: se llevan 4,6 ms, menos que la desviación de biff. El siguiente, GoConvey (170,5 ± 4,2 ms), ya está a 8,4 ms de biff.
 
-Como la biblioteca de aserciones ya está elegida, he probado los dos con una aserción de gotest.tools que falla a propósito:
-
-![goblin y biff con una aserción de gotest.tools que falla](img/framework-gotesttools.png)
-
-biff da el fallo al momento. goblin se queda esperando 5 segundos y lo da como "Test exceeded 5s"; el fallo de verdad solo sale después, fuera de su informe. Con goblin no puedo usar gotest.tools.
-
 ### Decisión
 
-biff: prepara el reparto antes de cada caso, empata en tiempo con goblin y, de los dos, es el que funciona con gotest.tools.
+goblin y biff preparan el reparto antes de cada caso y empatan en tiempo, así que cualquiera de los dos vale. Elijo biff.
 
 ## Herramienta para ejecutar los tests
 
