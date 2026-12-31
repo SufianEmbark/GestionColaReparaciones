@@ -63,3 +63,22 @@ func apuntar(t *testing.T, tipoTrabajo TipoTrabajo, urgencia Urgencia, momento, 
 	assert.NilError(t, err)
 	return llamada
 }
+
+func TestDesdeCuandoSePuedeIr(t *testing.T) {
+	biff.Alternative("una llamada del jueves 15 a las 10:00", func(a *biff.A) {
+		llamo := octubre(15, 10, 0)
+
+		a.Alternative("que no necesita material se puede hacer desde que llama", func(a *biff.A) {
+			llamada := apuntar(t, Electricidad, Normal, llamo, sinMaterial, 2*time.Hour)
+			assert.DeepEqual(t, llamada.DesdeCuando(), llamo)
+		})
+		a.Alternative("que necesita material hasta el lunes 19, como la cámara de la carnicería de T8, no se puede hacer antes", func(a *biff.A) {
+			llamada := apuntar(t, CamarasFrigorificas, Urgente, llamo, octubre(19, 0, 0), 2*time.Hour)
+			assert.DeepEqual(t, llamada.DesdeCuando(), octubre(19, 0, 0))
+		})
+		a.Alternative("con el material ya disponible desde antes de llamar se puede hacer desde que llama", func(a *biff.A) {
+			llamada := apuntar(t, Electricidad, Normal, llamo, octubre(12, 0, 0), 2*time.Hour)
+			assert.DeepEqual(t, llamada.DesdeCuando(), llamo)
+		})
+	})
+}

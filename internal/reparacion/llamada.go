@@ -45,3 +45,12 @@ func (llamada *Llamada) Citas() []Cita {
 	}
 	return citas
 }
+
+// DesdeCuando devuelve el primer momento en que se puede ir a la llamada: nunca
+// antes de que llame el cliente ni antes de que esté el material, si hace falta.
+func (llamada *Llamada) DesdeCuando() time.Time {
+	if llamada.materialDesde.After(llamada.momento) {
+		return llamada.materialDesde
+	}
+	return llamada.momento
+}
