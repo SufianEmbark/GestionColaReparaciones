@@ -29,7 +29,7 @@ Para cada trabajo pendiente, **la fecha y hora de su próxima visita**.
 - **Material:** un trabajo que necesita material no puede visitarse antes de la fecha en que el material está disponible.
 - **Cliente:** la visita tiene que caer dentro de la disponibilidad que ha indicado el cliente.
 - **Sin solapamientos:** dos visitas no pueden coincidir en el tiempo.
-- **Prioridad:** los trabajos se atienden por orden de llamada, pero los urgentes van antes que los normales, y estos antes que los que pueden esperar.
+- **Urgencia:** no obliga a seguir un orden fijo. Cuenta al comparar dos repartos que dejan las mismas horas muertas aprovechables, como se explica en la métrica.
 
 Al planificar con fecha y hora ya no es necesario limitarse a aceptar solo trabajos que se puedan empezar en una semana. Ese límite existía para poder llevarlo todo de cabeza, así que **los rechazos dejan de formar parte del problema**.
 
@@ -40,7 +40,7 @@ Se divide el horario (L-V, 17:00 a 20:30) en bloques de media hora. Un bloque es
 1. No se estaba haciendo ninguna visita.
 2. Había al menos un trabajo **que se podía hacer**: ya solicitado, sin terminar, con el material ya disponible si lo necesita y con el cliente disponible en ese bloque.
 
-**La métrica son las horas muertas aprovechables por semana (cada bloque cuenta 0,5 h), y se busca minimizarlas.** Una solución es mejor que otra si deja menos horas muertas aprovechables con los mismos trabajos.
+**La métrica son las horas muertas aprovechables por semana (cada bloque cuenta 0,5 h), y se busca minimizarlas.** Una solución es mejor que otra si deja menos horas muertas aprovechables con los mismos trabajos. Si en eso empatan, es mejor la que hace esperar menos a los clientes desde que llaman hasta la primera visita: primero cuenta la peor espera de los urgentes, después la de los normales y por último la de los que pueden esperar.
 
 Las horas muertas en las que no había nada que se pudiera hacer (no hay trabajos, todos están bloqueados o los clientes no pueden) no cuentan, porque no dependen de la planificación.
 
