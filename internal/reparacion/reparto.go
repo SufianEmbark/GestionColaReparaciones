@@ -56,7 +56,7 @@ func (reparto *Reparto) primerHueco(cita Cita, desde, limite time.Time) (time.Ti
 		tarde := Tramo{inicio: masTarde(desde, aLaHora(dia, InicioHorario)), fin: aLaHora(dia, FinHorario)}
 		for _, libre := range reparto.tramosLibres(tarde) {
 			for _, disponible := range cita.llamada.tramosDisponibles(libre) {
-				if disponible.duracion() >= cita.duracion {
+				if disponible.fin.Sub(disponible.inicio) >= cita.duracion {
 					return disponible.inicio, true
 				}
 			}
