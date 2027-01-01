@@ -28,7 +28,7 @@ const diasPorSemana = 7
 // DarCitas reparte la llamada en citas y le da a cada una el primer hueco que
 // respeta el horario, el material, la disponibilidad del cliente y las citas ya
 // dadas, cada una en una tarde distinta. Si alguna no cabe, no da ninguna.
-func (reparto *Reparto) DarCitas(llamada *Llamada) error {
+func (reparto *Reparto) DarCitas(llamada *Llamada) ([]time.Time, error) {
 	citas := llamada.Citas()
 	desde := llamada.DesdeCuando()
 	// Pasada una semana desde la última cita ya dada, todas las tardes están libres:
@@ -38,7 +38,7 @@ func (reparto *Reparto) DarCitas(llamada *Llamada) error {
 	for _, cita := range citas {
 		inicio, hayHueco := reparto.primerHueco(cita, desde, limite)
 		if !hayHueco {
-			return SinHuecoError{Llamada: *llamada}
+			return nil, SinHuecoError{Llamada: *llamada}
 		}
 		inicios = append(inicios, inicio)
 		desde = aLaHora(inicio, 0).AddDate(0, 0, 1)
@@ -49,7 +49,7 @@ func (reparto *Reparto) DarCitas(llamada *Llamada) error {
 	for i, cita := range citas {
 		reparto.citasPorInicio[inicios[i].Unix()] = cita
 	}
-	return nil
+	return inicios, nil
 }
 
 func (reparto *Reparto) primerHueco(cita Cita, desde, limite time.Time) (time.Time, bool) {
