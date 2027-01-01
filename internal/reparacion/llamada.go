@@ -46,10 +46,7 @@ func (llamada *Llamada) Citas() []Cita {
 }
 
 func (llamada *Llamada) DesdeCuando() time.Time {
-	if llamada.materialDesde.After(llamada.momento) {
-		return llamada.materialDesde
-	}
-	return llamada.momento
+	return masTarde(llamada.momento, llamada.materialDesde)
 }
 
 func (llamada *Llamada) tramosDisponibles(libre Tramo) []Tramo {
