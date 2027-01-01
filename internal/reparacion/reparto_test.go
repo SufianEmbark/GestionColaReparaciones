@@ -17,7 +17,6 @@ func repartoConUnaCita(t *testing.T) (*Reparto, *Llamada) {
 	return reparto, fuga
 }
 
-// Comprueba que la llamada recibe citas a esas horas.
 func comprobarCitasDadas(t *testing.T, reparto *Reparto, llamada *Llamada, esperadas ...time.Time) {
 	t.Helper()
 	inicios, err := reparto.DarCitas(llamada)

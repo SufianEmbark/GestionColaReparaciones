@@ -22,12 +22,8 @@ func (sinHueco SinHuecoError) Error() string {
 	)
 }
 
-// diasPorSemana es cada cuánto se repite la disponibilidad de los clientes.
 const diasPorSemana = 7
 
-// DarCitas reparte la llamada en citas y le da a cada una el primer hueco que
-// respeta el horario, el material, la disponibilidad del cliente y las citas ya
-// dadas, cada una en una tarde distinta. Si alguna no cabe, no da ninguna.
 func (reparto *Reparto) DarCitas(llamada *Llamada) ([]time.Time, error) {
 	citas := llamada.Citas()
 	desde := llamada.DesdeCuando()
@@ -69,7 +65,6 @@ func (reparto *Reparto) primerHueco(cita Cita, desde, limite time.Time) (time.Ti
 	return time.Time{}, false
 }
 
-// tramosLibres devuelve las partes de la tarde que no ocupa ninguna cita.
 func (reparto *Reparto) tramosLibres(tarde Tramo) []Tramo {
 	var libres []Tramo
 	inicio := tarde.inicio
@@ -88,7 +83,6 @@ func (reparto *Reparto) tramosLibres(tarde Tramo) []Tramo {
 	return libres
 }
 
-// tramosOcupados devuelve lo que ocupa cada cita, ordenado por la hora de inicio.
 func (reparto *Reparto) tramosOcupados() []Tramo {
 	var ocupados []Tramo
 	for inicio, cita := range reparto.citasPorInicio {

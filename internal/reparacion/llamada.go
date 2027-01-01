@@ -22,8 +22,7 @@ func (duracionNoPositiva DuracionNoPositivaError) Error() string {
 	return fmt.Sprintf("no se puede apuntar un trabajo que dura %s", duracionNoPositiva.Duracion)
 }
 
-// NewLlamada apunta lo que Haquin sabe en la llamada. Sin fecha de material es que el
-// trabajo no lo necesita, y sin disponibilidad es que al cliente le vale cualquier tarde.
+// Sin fecha de material, el trabajo no lo necesita; sin disponibilidad, al cliente le vale cualquier tarde.
 func NewLlamada(tipoTrabajo TipoTrabajo, urgencia Urgencia, momento, materialDesde time.Time, duracion time.Duration, disponibilidad ...DisponibilidadDiaria) (*Llamada, error) {
 	if duracion <= 0 {
 		return nil, DuracionNoPositivaError{Duracion: duracion}
@@ -46,8 +45,6 @@ func (llamada *Llamada) Citas() []Cita {
 	return citas
 }
 
-// DesdeCuando devuelve el primer momento en que se puede ir a la llamada: nunca
-// antes de que llame el cliente ni antes de que esté el material, si hace falta.
 func (llamada *Llamada) DesdeCuando() time.Time {
 	if llamada.materialDesde.After(llamada.momento) {
 		return llamada.materialDesde
@@ -55,8 +52,6 @@ func (llamada *Llamada) DesdeCuando() time.Time {
 	return llamada.momento
 }
 
-// tramosDisponibles devuelve las partes de un tramo libre en las que puede estar el
-// cliente. Si no ha puesto ninguna condición, le sirve el tramo entero.
 func (llamada *Llamada) tramosDisponibles(libre Tramo) []Tramo {
 	if len(llamada.disponibilidad) == 0 {
 		return []Tramo{libre}

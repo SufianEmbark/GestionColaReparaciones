@@ -32,7 +32,6 @@ func TestCitasDeUnaLlamada(t *testing.T) {
 	})
 }
 
-// Comprueba que una llamada de esa duración se reparte en citas de esas duraciones y que todas son de esa llamada.
 func comprobarCitas(t *testing.T, duracion time.Duration, duracionesEsperadas ...time.Duration) {
 	t.Helper()
 	llamada := apuntar(t, Pintura, PuedeEsperar, octubre(19, 10, 0), sinMaterial, duracion)
@@ -49,7 +48,6 @@ func comprobarCitas(t *testing.T, duracion time.Duration, duracionesEsperadas ..
 	}
 }
 
-// Falla el test si lo obtenido no es lo esperado, y enseña en qué se diferencian.
 func comprobar(t *testing.T, obtenido, esperado any) {
 	t.Helper()
 	if diferencias := cmp.Diff(esperado, obtenido, camposPrivados); diferencias != "" {
@@ -57,15 +55,13 @@ func comprobar(t *testing.T, obtenido, esperado any) {
 	}
 }
 
-// Sin fecha de material, la llamada no lo necesita.
 var sinMaterial time.Time
 
-// Fecha y hora de octubre de 2026, el mes de los datos de la hoja.
+// Octubre de 2026 es el mes de los datos de la hoja.
 func octubre(dia, hora, minuto int) time.Time {
 	return time.Date(2026, time.October, dia, hora, minuto, 0, 0, time.UTC)
 }
 
-// Apunta una llamada para un test, que se para si no se puede apuntar.
 func apuntar(t *testing.T, tipoTrabajo TipoTrabajo, urgencia Urgencia, momento, materialDesde time.Time, duracion time.Duration, disponibilidad ...DisponibilidadDiaria) *Llamada {
 	t.Helper()
 	llamada, err := NewLlamada(tipoTrabajo, urgencia, momento, materialDesde, duracion, disponibilidad...)
