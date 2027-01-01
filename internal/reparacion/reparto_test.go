@@ -53,6 +53,11 @@ func TestDarCitas(t *testing.T) {
 			fachada := apuntar(t, Pintura, PuedeEsperar, octubre(19, 10, 0), sinMaterial, 3*time.Hour+30*time.Minute)
 			comprobarCitasDadas(t, reparto, fachada, octubre(20, 17, 0), octubre(21, 17, 0))
 		})
+		a.Alternative("uno de 5 horas de un cliente que solo puede los lunes va el lunes 26 y el lunes 2 de noviembre", func(a *biff.A) {
+			soloLosLunes := NewDisponibilidadDiaria(time.Monday, InicioHorario, FinHorario)
+			obra := apuntar(t, Pintura, PuedeEsperar, octubre(19, 10, 0), sinMaterial, 5*time.Hour, soloLosLunes)
+			comprobarCitasDadas(t, reparto, obra, octubre(26, 17, 0), time.Date(2026, time.November, 2, 17, 0, 0, 0, time.UTC))
+		})
 		a.Alternative("una llamada del viernes 23 por la noche no va el fin de semana, sino el lunes 26 a las 17:00", func(a *biff.A) {
 			luz := apuntar(t, Electricidad, PuedeEsperar, octubre(23, 21, 0), sinMaterial, time.Hour)
 			comprobarCitasDadas(t, reparto, luz, octubre(26, 17, 0))
