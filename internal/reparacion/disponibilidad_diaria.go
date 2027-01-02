@@ -7,3 +7,7 @@ type DisponibilidadDiaria struct {
 	inicio time.Duration
 	fin    time.Duration
 }
+
+func NewDisponibilidadDiaria(dia time.Weekday, inicio, fin time.Duration) DisponibilidadDiaria {
+	return DisponibilidadDiaria{dia: dia, inicio: inicio, fin: fin}
+}

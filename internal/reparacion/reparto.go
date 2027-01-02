@@ -2,6 +2,7 @@ package reparacion
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -19,4 +20,81 @@ func (sinHueco SinHuecoError) Error() string {
 		sinHueco.Llamada.momento.Format(time.RFC3339),
 		sinHueco.Llamada.tipoTrabajo,
 	)
+}
+
+const diasPorSemana = 7
+
+func (reparto *Reparto) DarCitas(llamada *Llamada) ([]time.Time, error) {
+	citas := llamada.Citas()
+	desde := llamada.DesdeCuando()
+	inicios := make([]time.Time, 0, len(citas))
+	for _, cita := range citas {
+		limite := masTarde(desde, reparto.finUltimaCita()).AddDate(0, 0, diasPorSemana)
+		inicio, hayHueco := reparto.primerHueco(cita, desde, limite)
+		if !hayHueco {
+			return nil, SinHuecoError{Llamada: *llamada}
+		}
+		inicios = append(inicios, inicio)
+		desde = aLaHora(inicio, 0).AddDate(0, 0, 1)
+	}
+	if reparto.citasPorInicio == nil {
+		reparto.citasPorInicio = map[int64]Cita{}
+	}
+	for i, cita := range citas {
+		reparto.citasPorInicio[inicios[i].Unix()] = cita
+	}
+	return inicios, nil
+}
+
+func (reparto *Reparto) primerHueco(cita Cita, desde, limite time.Time) (time.Time, bool) {
+	for dia := aLaHora(desde, 0); dia.Before(limite); dia = dia.AddDate(0, 0, 1) {
+		if dia.Weekday() < PrimerDiaLaborable || dia.Weekday() > UltimoDiaLaborable {
+			continue
+		}
+		tarde := Tramo{inicio: masTarde(desde, aLaHora(dia, InicioHorario)), fin: aLaHora(dia, FinHorario)}
+		for _, libre := range reparto.tramosLibres(tarde) {
+			for _, disponible := range cita.llamada.tramosDisponibles(libre) {
+				if disponible.fin.Sub(disponible.inicio) >= cita.duracion {
+					return disponible.inicio, true
+				}
+			}
+		}
+	}
+	return time.Time{}, false
+}
+
+func (reparto *Reparto) tramosLibres(tarde Tramo) []Tramo {
+	var libres []Tramo
+	inicio := tarde.inicio
+	for _, ocupado := range reparto.tramosOcupados() {
+		if !ocupado.fin.After(inicio) || !ocupado.inicio.Before(tarde.fin) {
+			continue
+		}
+		if ocupado.inicio.After(inicio) {
+			libres = append(libres, Tramo{inicio: inicio, fin: ocupado.inicio})
+		}
+		inicio = masTarde(inicio, ocupado.fin)
+	}
+	if inicio.Before(tarde.fin) {
+		libres = append(libres, Tramo{inicio: inicio, fin: tarde.fin})
+	}
+	return libres
+}
+
+func (reparto *Reparto) tramosOcupados() []Tramo {
+	var ocupados []Tramo
+	for inicio, cita := range reparto.citasPorInicio {
+		empieza := time.Unix(inicio, 0)
+		ocupados = append(ocupados, Tramo{inicio: empieza, fin: empieza.Add(cita.duracion)})
+	}
+	slices.SortFunc(ocupados, func(a, b Tramo) int { return a.inicio.Compare(b.inicio) })
+	return ocupados
+}
+
+func (reparto *Reparto) finUltimaCita() time.Time {
+	var fin time.Time
+	for _, ocupado := range reparto.tramosOcupados() {
+		fin = masTarde(fin, ocupado.fin)
+	}
+	return fin
 }

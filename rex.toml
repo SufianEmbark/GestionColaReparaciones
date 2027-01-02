@@ -1,2 +1,3 @@
 [commands]
 check = "gofmt -e -l ."
+test = "go test ./..."
