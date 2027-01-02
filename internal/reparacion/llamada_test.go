@@ -8,7 +8,6 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-// Deja a go-cmp mirar los campos en minúscula de los tipos del modelo.
 var camposPrivados = cmp.AllowUnexported(Cita{}, Llamada{}, Tramo{}, DisponibilidadDiaria{})
 
 func TestCitasDeUnaLlamada(t *testing.T) {
