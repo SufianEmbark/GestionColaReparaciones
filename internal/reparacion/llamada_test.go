@@ -57,7 +57,6 @@ func comprobar(t *testing.T, obtenido, esperado any) {
 
 var sinMaterial time.Time
 
-// Octubre de 2026 es el mes de los datos de la hoja.
 func octubre(dia, hora, minuto int) time.Time {
 	return time.Date(2026, time.October, dia, hora, minuto, 0, 0, time.UTC)
 }

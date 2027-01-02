@@ -22,7 +22,6 @@ func (duracionNoPositiva DuracionNoPositivaError) Error() string {
 	return fmt.Sprintf("no se puede apuntar un trabajo que dura %s", duracionNoPositiva.Duracion)
 }
 
-// Sin fecha de material, el trabajo no lo necesita; sin disponibilidad, al cliente le vale cualquier tarde.
 func NewLlamada(tipoTrabajo TipoTrabajo, urgencia Urgencia, momento, materialDesde time.Time, duracion time.Duration, disponibilidad ...DisponibilidadDiaria) (*Llamada, error) {
 	if duracion <= 0 {
 		return nil, DuracionNoPositivaError{Duracion: duracion}
