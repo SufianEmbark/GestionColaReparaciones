@@ -7,7 +7,6 @@ type Tramo struct {
 	fin    time.Time
 }
 
-// hora se cuenta desde medianoche.
 func aLaHora(dia time.Time, hora time.Duration) time.Time {
 	anio, mes, d := dia.Date()
 	return time.Date(anio, mes, d, 0, 0, 0, int(hora), dia.Location())
