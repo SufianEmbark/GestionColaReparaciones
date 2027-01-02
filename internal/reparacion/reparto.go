@@ -29,8 +29,6 @@ func (reparto *Reparto) DarCitas(llamada *Llamada) ([]time.Time, error) {
 	desde := llamada.DesdeCuando()
 	inicios := make([]time.Time, 0, len(citas))
 	for _, cita := range citas {
-		// Pasada una semana desde la última cita ya dada, todas las tardes están libres
-		// y la disponibilidad del cliente se repite: si en esa semana no cabe, no cabe nunca.
 		limite := masTarde(desde, reparto.finUltimaCita()).AddDate(0, 0, diasPorSemana)
 		inicio, hayHueco := reparto.primerHueco(cita, desde, limite)
 		if !hayHueco {

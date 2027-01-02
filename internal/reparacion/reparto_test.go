@@ -7,7 +7,6 @@ import (
 	"github.com/fulldump/biff"
 )
 
-// Reparto de partida: la fuga de agua, que llama el lunes 19 a las 9:00 y dura 2 horas, tiene cita ese día de 17:00 a 19:00.
 func repartoConUnaCita(t *testing.T) (*Reparto, *Llamada) {
 	t.Helper()
 	fuga := apuntar(t, Fontaneria, Urgente, octubre(19, 9, 0), sinMaterial, 2*time.Hour)
